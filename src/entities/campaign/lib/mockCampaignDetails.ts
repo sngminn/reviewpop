@@ -2,6 +2,7 @@ import type { CampaignDetail, VisitReservation } from '@entities/campaign/types/
 
 import { findCampaignById } from './mockCampaigns';
 
+// 영업 시간
 const defaultBusinessHours: VisitReservation['businessHours'] = [
   { start: '09:00', end: '21:00' },
   { start: '09:00', end: '21:00' },
