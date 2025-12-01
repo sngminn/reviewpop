@@ -35,13 +35,9 @@ export default function ReserveCompletePage({ params }: ReserveCompletePageProps
   );
   const { data: campaign, isLoading: isCampaignLoading } = useCampaignDetails(campaignId);
   const { data: user, isLoading: isUserLoading } = useUserInfo();
-  const { data: application, isLoading: isApplicationLoading } = useApplicationDetails(
-    campaignId,
-    user?.id ?? '',
-    {
-      enabled: !!user?.id,
-    },
-  );
+  const { data: application, isLoading: isApplicationLoading } = useApplicationDetails(campaignId, {
+    enabled: !!user?.id,
+  });
 
   if (isCampaignLoading || isUserLoading || isApplicationLoading) {
     return <LoadingSpinner />;

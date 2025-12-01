@@ -39,10 +39,11 @@ export async function getSession(): Promise<User | null> {
       name: payload.name,
       provider: payload.provider,
       createdAt: fromUnix(payload.iat).toISOString(),
+      updatedAt: fromUnix(payload.iat).toISOString(),
     };
 
     return user;
-  } catch (error) {
+  } catch {
     return null;
   }
 }

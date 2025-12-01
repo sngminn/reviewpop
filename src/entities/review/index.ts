@@ -9,7 +9,7 @@ export type {
   PostReview as CreateReview,
   BlogReview,
   BlogReviews,
-  ReviewRequest,
+  ReviewModificationRequest as ReviewRequest,
   // Review,
   // CreateReviewRequest,
 } from './types/review.types';

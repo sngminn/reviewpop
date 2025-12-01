@@ -17,6 +17,7 @@ export const mockUsers: User[] = [
     phoneNumber: '01011112222',
     blogAddress: 'blog.naver.com/reviewpop',
     createdAt: '2024-02-01T00:00:00Z',
+    updatedAt: '2024-02-01T00:00:00Z',
   },
   {
     id: 'kakao-1002',
@@ -24,6 +25,7 @@ export const mockUsers: User[] = [
     name: '최지영',
     provider: 'kakao',
     createdAt: '2024-02-05T00:00:00Z',
+    updatedAt: '2024-02-05T00:00:00Z',
   },
   {
     id: 'kakao-1003',
@@ -31,6 +33,7 @@ export const mockUsers: User[] = [
     name: '정세훈',
     provider: 'kakao',
     createdAt: '2024-02-10T00:00:00Z',
+    updatedAt: '2024-02-10T00:00:00Z',
   },
   {
     id: 'kakao-1004',
@@ -38,6 +41,7 @@ export const mockUsers: User[] = [
     name: '강유나',
     provider: 'kakao',
     createdAt: '2024-02-15T00:00:00Z',
+    updatedAt: '2024-02-15T00:00:00Z',
   },
   {
     id: 'kakao-1005',
@@ -45,6 +49,7 @@ export const mockUsers: User[] = [
     name: '송지훈',
     provider: 'kakao',
     createdAt: '2024-02-20T00:00:00Z',
+    updatedAt: '2024-02-20T00:00:00Z',
   },
 
   // Naver OAuth 사용자
@@ -54,6 +59,7 @@ export const mockUsers: User[] = [
     name: '한소라',
     provider: 'naver',
     createdAt: '2024-03-01T00:00:00Z',
+    updatedAt: '2024-03-01T00:00:00Z',
   },
   {
     id: 'naver-2002',
@@ -61,6 +67,7 @@ export const mockUsers: User[] = [
     name: '윤태양',
     provider: 'naver',
     createdAt: '2024-03-05T00:00:00Z',
+    updatedAt: '2024-03-05T00:00:00Z',
   },
   {
     id: 'naver-2003',
@@ -68,6 +75,7 @@ export const mockUsers: User[] = [
     name: '임혜민',
     provider: 'naver',
     createdAt: '2024-03-10T00:00:00Z',
+    updatedAt: '2024-03-10T00:00:00Z',
   },
   {
     id: 'naver-2004',
@@ -75,6 +83,7 @@ export const mockUsers: User[] = [
     name: '오주원',
     provider: 'naver',
     createdAt: '2024-03-15T00:00:00Z',
+    updatedAt: '2024-03-15T00:00:00Z',
   },
   {
     id: 'naver-2005',
@@ -82,6 +91,7 @@ export const mockUsers: User[] = [
     name: '신동하',
     provider: 'naver',
     createdAt: '2024-03-20T00:00:00Z',
+    updatedAt: '2024-03-20T00:00:00Z',
   },
 
   // 최근 가입한 사용자들
@@ -91,6 +101,7 @@ export const mockUsers: User[] = [
     name: '이채린',
     provider: 'kakao',
     createdAt: '2024-10-01T00:00:00Z',
+    updatedAt: '2024-10-01T00:00:00Z',
   },
   {
     id: 'kakao-1007',
@@ -98,6 +109,7 @@ export const mockUsers: User[] = [
     name: '김도현',
     provider: 'kakao',
     createdAt: '2024-10-05T00:00:00Z',
+    updatedAt: '2024-10-05T00:00:00Z',
   },
   {
     id: 'naver-2006',
@@ -105,6 +117,7 @@ export const mockUsers: User[] = [
     name: '전수빈',
     provider: 'naver',
     createdAt: '2024-10-10T00:00:00Z',
+    updatedAt: '2024-10-10T00:00:00Z',
   },
   {
     id: 'naver-2007',
@@ -112,6 +125,7 @@ export const mockUsers: User[] = [
     name: '백지호',
     provider: 'naver',
     createdAt: '2024-10-15T00:00:00Z',
+    updatedAt: '2024-10-15T00:00:00Z',
   },
   {
     id: 'kakao-1008',
@@ -119,6 +133,7 @@ export const mockUsers: User[] = [
     name: '남예진',
     provider: 'kakao',
     createdAt: '2024-10-20T00:00:00Z',
+    updatedAt: '2024-10-20T00:00:00Z',
   },
   {
     id: 'kakao-1009',
@@ -126,6 +141,7 @@ export const mockUsers: User[] = [
     name: '고승호',
     provider: 'kakao',
     createdAt: '2024-10-25T00:00:00Z',
+    updatedAt: '2024-10-25T00:00:00Z',
   },
   {
     id: 'naver-2008',
@@ -133,6 +149,7 @@ export const mockUsers: User[] = [
     name: '황민지',
     provider: 'naver',
     createdAt: '2024-10-30T00:00:00Z',
+    updatedAt: '2024-10-30T00:00:00Z',
   },
 ];
 

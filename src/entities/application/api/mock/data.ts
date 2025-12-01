@@ -35,7 +35,7 @@ const createRandomApplication = (userId: string, campaign: CampaignDetail): Appl
     status,
     reviewStatus,
     isReservated: status === 'completed' || status === 'reviewed', // 대략적인 로직
-    createdAt: appDate.toISOString(),
+    createdAt: appDate,
     reservationDate: status === 'completed' ? new Date().toISOString() : undefined,
   };
 };

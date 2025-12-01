@@ -1,7 +1,7 @@
 import { ReviewModificationRequest } from '../../types/review.types';
 import { INITIAL_REVIEWS } from './data';
 import { ME } from '@entities/user/api/mock/data';
-import { generateId, getRandomDate, getRandomElement, getRandomInt } from '@/mocks/utils/random';
+import { generateId, getRandomDate, getRandomElement } from '@/mocks/utils/random';
 
 const MODIFICATION_CONTENTS = [
   '사진이 너무 어둡습니다. 밝게 보정 부탁드립니다.',
@@ -30,7 +30,7 @@ const createRandomModificationRequest = (
     imageUrls: [],
     content: getRandomElement(MODIFICATION_CONTENTS),
     precaution: getRandomElement([PRECAUTIONS]), // 배열 전체를 하나로 취급하거나, 여러 개를 뽑거나. 여기선 편의상 전체.
-    createdAt: requestDate.toISOString(),
+    createdAt: requestDate,
   };
 };
 
