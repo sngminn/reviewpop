@@ -9,6 +9,8 @@ export const campaignHandlers = [
     const category = url.searchParams.get('category') as CampaignCategory | null;
     const status = url.searchParams.get('status') as CampaignStatus | null;
     const location = url.searchParams.get('location'); // '서울', '경기' 등
+    const page = Number(url.searchParams.get('page') || '1');
+    const size = Number(url.searchParams.get('size') || '10');
 
     let filteredCampaigns = [...INITIAL_CAMPAIGNS];
 
@@ -24,7 +26,23 @@ export const campaignHandlers = [
       filteredCampaigns = filteredCampaigns.filter((c) => c.location.sido === location);
     }
 
-    return HttpResponse.json(filteredCampaigns);
+    // Pagination Logic
+    const totalCount = filteredCampaigns.length;
+    const totalPages = Math.ceil(totalCount / size);
+    const start = (page - 1) * size;
+    const end = start + size;
+    const content = filteredCampaigns.slice(start, end);
+
+    return HttpResponse.json({
+      content,
+      meta: {
+        page,
+        size,
+        totalCount,
+        totalPages,
+        hasNextPage: page < totalPages,
+      },
+    });
   }),
 
   // 캠페인 상세 조회
