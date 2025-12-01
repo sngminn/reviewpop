@@ -64,8 +64,13 @@ export interface PostReservation {
 
 /** 본인이 한 예약정보 받기 */
 export interface Reservation {
+  id: string;
+  userId: string;
   campaignId: string;
+  applicationId: string;
   date: string;
   personCount: number;
   isVisited: boolean;
+  status: 'pending' | 'confirmed' | 'cancelled' | 'completed';
+  createdAt: string;
 }

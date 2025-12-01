@@ -95,7 +95,7 @@ export interface Campaign {
   schedule: CampaignSchedule;
 
   // 지역
-  /** 지역 제한, {시} {구} (예: "서울 강남구", 기본값: "전국") */
+  /** 지역 제한, {시} {구} (예: "서울 강남구") */
   location: Location;
   /** 상세 주소 */
   address: string;
