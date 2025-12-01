@@ -8,7 +8,7 @@
 import { HttpHandler } from 'msw';
 
 import { userHandlers } from '@entities/user/api/mock/handlers';
-// import { campaignHandlers } from '@entities/campaign/api/mock/handlers';
+import { campaignHandlers } from '@entities/campaign/api/mock/handlers';
 // import { reviewHandlers } from '@entities/review/api/mock/handlers';
 // import { reservationHandlers } from '@entities/reservation/api/mock/handlers';
 // import { applicationHandlers } from '@entities/application/api/mock/handlers';
@@ -16,7 +16,7 @@ import { userHandlers } from '@entities/user/api/mock/handlers';
 
 export const handlers: HttpHandler[] = [
   ...userHandlers,
-  // ...campaignHandlers,
+  ...campaignHandlers,
   // ...reviewHandlers,
   // ...reservationHandlers,
   // ...applicationHandlers,
