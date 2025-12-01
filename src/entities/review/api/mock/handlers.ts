@@ -1,10 +1,13 @@
 import { http, HttpResponse } from 'msw';
 import { INITIAL_REVIEWS } from './data';
+import { INITIAL_MODIFICATION_REQUESTS } from './modificationData';
 import { PostReview, BlogReviews } from '../../types/review.types';
 import { generateId, getRandomImage } from '@/mocks/utils/random';
+import { ME } from '@entities/user/api/mock/data';
 
 // 메모리상에서 리뷰 데이터 관리
 const reviews = [...INITIAL_REVIEWS];
+let modificationRequests = [...INITIAL_MODIFICATION_REQUESTS];
 
 export const reviewHandlers = [
   // 리뷰 목록 조회 (Pagination)
@@ -54,5 +57,35 @@ export const reviewHandlers = [
     reviews.unshift(newReview);
 
     return HttpResponse.json(newReview, { status: 201 });
+  }),
+
+  // 내 리뷰 수정 요청 목록 조회
+  http.get('/api/reviews/modification-requests', () => {
+    // 실제로는 Header의 Token에서 유저 정보를 가져옴 -> Mock에서는 ME로 고정
+    const myRequests = modificationRequests.filter((req) => req.userId === ME.id);
+    return HttpResponse.json(myRequests);
+  }),
+
+  // 리뷰 수정 (수정 요청 반영)
+  http.patch('/api/reviews/:id', async ({ params, request }) => {
+    const { id } = params;
+    const body = (await request.json()) as Partial<PostReview>;
+
+    const reviewIndex = reviews.findIndex((r) => r.id === id);
+
+    if (reviewIndex > -1) {
+      reviews[reviewIndex] = {
+        ...reviews[reviewIndex],
+        ...body, // URL 등 수정
+        // 수정일 업데이트 등 추가 로직 가능
+      };
+
+      // 수정 요청이 있었다면 해결 처리 (목록에서 제거)
+      modificationRequests = modificationRequests.filter((req) => req.reviewId !== id);
+
+      return HttpResponse.json(reviews[reviewIndex]);
+    }
+
+    return new HttpResponse(null, { status: 404 });
   }),
 ];

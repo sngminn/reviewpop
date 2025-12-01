@@ -13,13 +13,16 @@ import { CampaignDetail } from '@features/campaign';
  * - completed: 체험 완료(후기 승인 완료)
  * - cancelled: 체험이 사라짐
  */
-export type ApplicationStatus =
-  | 'pending'
-  | 'selected'
-  | 'rejected'
-  | 'reviewed'
-  | 'completed'
-  | 'cancelled';
+export const APPLICATION_STATUSES = [
+  'pending',
+  'selected',
+  'rejected',
+  'reviewed',
+  'completed',
+  'cancelled',
+] as const;
+
+export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
 
 /**
  * 리뷰 상태
@@ -27,10 +30,9 @@ export type ApplicationStatus =
  * pending  후기 검토 중
  * requested  수정 요청
  */
-export type ReviewStatus =
-  | 'before' // 후기 작성 전
-  | 'pending' // 후기 검토 중
-  | 'requested'; // 수정 요청
+export const REVIEW_STATUSES = ['before', 'pending', 'requested'] as const;
+
+export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
 
 /**
  * 체험 신청 데이터 조회

@@ -1,4 +1,4 @@
-import { Campaign, CampaignCategory, CampaignStatus } from '../../types/campaign.types';
+import { Campaign, CAMPAIGN_CATEGORIES, CAMPAIGN_STATUSES } from '../../types/campaign.types';
 import {
   generateId,
   getRandomBoolean,
@@ -8,28 +8,6 @@ import {
   getRandomImage,
   getRandomInt,
 } from '@/mocks/utils/random';
-
-const CATEGORIES: CampaignCategory[] = [
-  '음료',
-  '뷰티',
-  '식품',
-  '전자제품',
-  '건강',
-  '패션',
-  '가전',
-  '향수',
-  '액세서리',
-  '생활용품',
-  '기타',
-];
-
-const STATUSES: CampaignStatus[] = [
-  'beforeRecruiting',
-  'recruiting',
-  'inProgress',
-  'completed',
-  'closed',
-];
 
 const LOCATIONS = [
   { sido: '서울', sigungu: '강남구' },
@@ -41,8 +19,8 @@ const LOCATIONS = [
 ];
 
 const createRandomCampaign = (index: number): Campaign => {
-  const category = getRandomElement(CATEGORIES);
-  const status = getRandomElement(STATUSES);
+  const category = getRandomElement([...CAMPAIGN_CATEGORIES]);
+  const status = getRandomElement([...CAMPAIGN_STATUSES]);
   const location = getRandomElement(LOCATIONS);
 
   // 기준일: 2025-12-01

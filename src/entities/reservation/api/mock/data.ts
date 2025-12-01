@@ -1,9 +1,7 @@
-import { Reservation } from '../../types/reservation.types';
+import { Reservation, RESERVATION_STATUSES } from '../../types/reservation.types';
 import { INITIAL_USERS } from '@entities/user/api/mock/data';
 import { INITIAL_CAMPAIGNS } from '@entities/campaign/api/mock/data';
 import { generateId, getRandomDate, getRandomElement, getRandomInt } from '@/mocks/utils/random';
-
-const STATUSES: Reservation['status'][] = ['pending', 'confirmed', 'cancelled', 'completed'];
 
 const createRandomReservation = (index: number): Reservation => {
   const user = getRandomElement(INITIAL_USERS);
@@ -14,7 +12,7 @@ const createRandomReservation = (index: number): Reservation => {
   const endDate = new Date(campaign.schedule.review.end);
   const reservationDate = getRandomDate(startDate, endDate);
 
-  const status = getRandomElement(STATUSES);
+  const status = getRandomElement([...RESERVATION_STATUSES]);
   const isVisited = status === 'completed';
 
   return {

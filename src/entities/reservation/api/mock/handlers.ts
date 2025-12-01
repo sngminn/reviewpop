@@ -9,12 +9,9 @@ const reservations = [...INITIAL_RESERVATIONS];
 
 export const reservationHandlers = [
   // 내 예약 목록 조회
-  http.get('/api/reservations', ({ request }) => {
-    // 실제로는 토큰에서 유저 ID를 가져와야 하지만, 여기서는 ME로 고정하거나 쿼리 파라미터로 테스트
-    const url = new URL(request.url);
-    const userId = url.searchParams.get('userId') || ME.id;
-
-    const myReservations = reservations.filter((r) => r.userId === userId);
+  http.get('/api/reservations', () => {
+    // 실제로는 Header의 Token에서 유저 정보를 가져옴 -> Mock에서는 ME로 고정
+    const myReservations = reservations.filter((r) => r.userId === ME.id);
 
     // 최신순 정렬
     myReservations.sort(

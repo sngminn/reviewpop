@@ -62,6 +62,10 @@ export interface PostReservation {
   date: string;
 }
 
+export const RESERVATION_STATUSES = ['pending', 'confirmed', 'cancelled', 'completed'] as const;
+
+export type ReservationStatus = (typeof RESERVATION_STATUSES)[number];
+
 /** 본인이 한 예약정보 받기 */
 export interface Reservation {
   id: string;
@@ -71,6 +75,6 @@ export interface Reservation {
   date: string;
   personCount: number;
   isVisited: boolean;
-  status: 'pending' | 'confirmed' | 'cancelled' | 'completed';
+  status: ReservationStatus;
   createdAt: string;
 }

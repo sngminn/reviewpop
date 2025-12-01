@@ -40,8 +40,12 @@ export interface BlogReview {
   date: string;
 }
 
-export interface ReviewRequest {
-  images?: string;
-  content: string;
-  precaution: string[];
+export interface ReviewModificationRequest {
+  id: string;
+  userId: string;
+  reviewId: string;
+  imageUrls: string[]; // 수정 요청 시 첨부된 이미지 (예: 가이드라인)
+  content: string; // 수정 요청 내용
+  precaution: string[]; // 주의사항
+  createdAt: string;
 }
