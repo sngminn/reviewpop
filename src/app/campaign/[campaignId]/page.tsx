@@ -17,6 +17,7 @@ import { useCampaignDetails } from '@entities/campaign/hooks/useCampaignDetails'
 import { CampaignDetailPageProps } from '@entities/campaign/types/page.types';
 
 import styles from './page.module.scss';
+import CampaignCTA from '@features/campaign/components/CampaignCTA';
 
 export default function CampaignDetailPage({ params }: CampaignDetailPageProps) {
   const { campaignId } = use(params);
@@ -69,7 +70,7 @@ export default function CampaignDetailPage({ params }: CampaignDetailPageProps) 
   return (
     <div className={styles.Page}>
       <PageHeader showBackButton />
-
+      <CampaignCTA />
       <div className={styles.Page__ImageSection}>
         <ImageGallery
           images={images}
