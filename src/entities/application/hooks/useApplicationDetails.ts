@@ -1,19 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { Application } from '../types/application.types';
-import { findApplicationByUserAndCampaign } from '@shared/api/mock/data/applications';
+import { getApplication } from '../api/applicationApi';
 
-export function useApplicationDetails(campaignId: string, userId: string, options = {}) {
+export function useApplicationDetails(campaignId: string, options = {}) {
   return useQuery({
-    queryKey: ['applications', campaignId, userId],
+    queryKey: ['applications', campaignId],
     queryFn: async (): Promise<Application> => {
-      const application = findApplicationByUserAndCampaign(userId, campaignId);
+      const application = await getApplication(campaignId);
       if (!application) {
         throw new Error('Application not found');
       }
       return application;
     },
-    enabled: !!campaignId && !!userId,
+    enabled: !!campaignId,
     ...options,
   });
 }
