@@ -23,6 +23,8 @@ export interface User {
   email: string;
   /** 가입일 */
   createdAt: string;
+  /** 수정일 */
+  updatedAt: string;
   /** OAuth Provider(naver, kakao) */
   provider: OAuthProvider;
 }
