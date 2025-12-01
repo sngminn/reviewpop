@@ -11,7 +11,10 @@ import {
   CompletedCampaignList,
 } from '@features/campaign';
 
-import { filterCampaignsByStatus, useCampaigns } from '@entities/campaign/hooks/useCampaigns';
+import {
+  filterCampaignsByStatus,
+  useInfiniteCampaigns,
+} from '@entities/campaign/hooks/useCampaigns';
 import { CampaignTabKey } from '@entities/campaign/types/campaign.types';
 
 import styles from './page.module.scss';
@@ -19,27 +22,15 @@ import { Loader } from '@mantine/core';
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<CampaignTabKey>('recruiting');
-  const { data: campaigns, isLoading, error } = useCampaigns();
   const isScrolling = useRef(false);
   const recruitingRef = useRef<HTMLDivElement>(null);
   const beforeRecruitingRef = useRef<HTMLDivElement>(null);
   const completedRef = useRef<HTMLDivElement>(null);
   const SCROLL_ANIMATION_DURATION = 500;
 
-  const filteredCampaigns = useMemo(
-    () => ({
-      recruiting: filterCampaignsByStatus(campaigns, 'recruiting'),
-      beforeRecruiting: filterCampaignsByStatus(campaigns, 'beforeRecruiting'),
-      completed: filterCampaignsByStatus(campaigns, 'completed'),
-    }),
-    [campaigns],
-  );
-
-  const campaignExists = {
-    recruiting: filteredCampaigns.recruiting.length > 0,
-    beforeRecruiting: filteredCampaigns.beforeRecruiting.length > 0,
-    completed: filteredCampaigns.completed.length > 0,
-  };
+  const recruitingQuery = useInfiniteCampaigns({ size: 10, status: 'recruiting' });
+  const beforeRecruitingQuery = useInfiniteCampaigns({ size: 10, status: 'beforeRecruiting' });
+  const completedQuery = useInfiniteCampaigns({ size: 10, status: 'completed' });
 
   const handleScroll = (status: CampaignTabKey) => {
     isScrolling.current = true;
@@ -58,16 +49,19 @@ export default function Home() {
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
+        if (isScrolling.current) return;
+
         entries.forEach((entry) => {
-          if (entry.isIntersecting && !isScrolling.current) {
-            if (entry.target === recruitingRef.current) setActiveTab('recruiting');
-            if (entry.target === beforeRecruitingRef.current) setActiveTab('beforeRecruiting');
-            if (entry.target === completedRef.current) setActiveTab('completed');
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('data-observer-id');
+            if (id) {
+              setActiveTab(id as CampaignTabKey);
+            }
           }
         });
       },
       {
-        rootMargin: '-100px 0px -55% 0px',
+        rootMargin: '-50% 0px -50% 0px',
         threshold: 0,
       },
     );
@@ -79,31 +73,11 @@ export default function Home() {
       refs.forEach((ref) => ref && observer.unobserve(ref));
       observer.disconnect();
     };
-  }, [isLoading]);
+  }, []);
 
-  if (isLoading) {
-    return (
-      <div
-        className={styles['CampaignList--Loading']}
-        role="status"
-        aria-live="polite"
-        aria-label="체험 목록 로딩 중"
-      >
-        <Loader />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className={styles['CampaignList--Error']} role="alert" aria-live="assertive">
-        <p>데이터를 불러오는데 실패했습니다.</p>
-        <p className={styles.CampaignList__ErrorMessage}>
-          {error instanceof Error ? error.message : '알 수 없는 오류가 발생했습니다.'}
-        </p>
-      </div>
-    );
-  }
+  const hasRecruiting = (recruitingQuery.data?.pages[0]?.content.length ?? 0) > 0;
+  const hasBeforeRecruiting = (beforeRecruitingQuery.data?.pages[0]?.content.length ?? 0) > 0;
+  const hasCompleted = (completedQuery.data?.pages[0]?.content.length ?? 0) > 0;
 
   return (
     <main className={styles.HomeContainer}>
@@ -112,7 +86,11 @@ export default function Home() {
           <CampaignTab
             selectedTab={activeTab}
             onTabClick={handleScroll}
-            campaignExists={campaignExists}
+            campaignExists={{
+              recruiting: hasRecruiting,
+              beforeRecruiting: hasBeforeRecruiting,
+              completed: hasCompleted,
+            }}
           />
           <div className={styles.ListContainer}>
             <section
@@ -121,35 +99,45 @@ export default function Home() {
               className={styles.ScrollSection}
               data-observer-id="recruiting"
             >
-              {filteredCampaigns.recruiting.length === 0 ? (
-                <EmptyState variant="no-opened" />
-              ) : (
-                <RecruitingCampaignList filteredCampaigns={filteredCampaigns.recruiting} />
-              )}
+              <RecruitingCampaignList
+                data={recruitingQuery.data}
+                isLoading={recruitingQuery.isLoading}
+                error={recruitingQuery.error}
+                fetchNextPage={recruitingQuery.fetchNextPage}
+                hasNextPage={recruitingQuery.hasNextPage}
+                isFetchingNextPage={recruitingQuery.isFetchingNextPage}
+              />
             </section>
 
-            {filteredCampaigns.beforeRecruiting.length !== 0 && (
-              <div
-                id="beforeRecruiting"
-                ref={beforeRecruitingRef}
-                className={styles.ScrollSection}
-                data-observer-id="beforeRecruiting"
-              >
-                <BeforeRecruitingCampaignList
-                  filteredCampaigns={filteredCampaigns.beforeRecruiting}
-                />
-              </div>
-            )}
-            {filteredCampaigns.completed.length !== 0 && (
-              <section
-                ref={completedRef}
-                id="completed"
-                className={styles.ScrollSection}
-                data-observer-id="completed"
-              >
-                <CompletedCampaignList filteredCampaigns={filteredCampaigns.completed} />
-              </section>
-            )}
+            <div
+              id="beforeRecruiting"
+              ref={beforeRecruitingRef}
+              className={styles.ScrollSection}
+              data-observer-id="beforeRecruiting"
+            >
+              <BeforeRecruitingCampaignList
+                data={beforeRecruitingQuery.data}
+                isLoading={beforeRecruitingQuery.isLoading}
+                fetchNextPage={beforeRecruitingQuery.fetchNextPage}
+                hasNextPage={beforeRecruitingQuery.hasNextPage}
+                isFetchingNextPage={beforeRecruitingQuery.isFetchingNextPage}
+              />
+            </div>
+
+            <section
+              ref={completedRef}
+              id="completed"
+              className={styles.ScrollSection}
+              data-observer-id="completed"
+            >
+              <CompletedCampaignList
+                data={completedQuery.data}
+                isLoading={completedQuery.isLoading}
+                fetchNextPage={completedQuery.fetchNextPage}
+                hasNextPage={completedQuery.hasNextPage}
+                isFetchingNextPage={completedQuery.isFetchingNextPage}
+              />
+            </section>
           </div>
         </Suspense>
       </ErrorBoundary>

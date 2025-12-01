@@ -237,4 +237,28 @@ function ReserveButton() {
 - **타입이 안 맞나요?**
   - `types/{도메인}.types.ts`를 확인해주세요. 우리는 TypeScript를 사랑하니까요! 💙
 
+---
+
+## 🔌 나중에 백엔드 나오면 어떡해요?
+
+걱정 마세요! 우리는 이미 준비가 다 되어 있습니다.
+`apiClient`가 환경 변수를 바라보고 있기 때문에, 설정만 살짝 바꿔주면 됩니다.
+
+### 1. 환경 변수 변경 (.env)
+
+```bash
+# 지금 (MSW 사용)
+NEXT_PUBLIC_API_MOCKING=enabled
+NEXT_PUBLIC_API_URL=http://localhost:3000/api
+
+# 나중 (실제 서버 사용)
+NEXT_PUBLIC_API_MOCKING=disabled
+NEXT_PUBLIC_API_URL=https://api.reviewpop.com  <-- 여기만 실제 서버 주소로 변경!
+```
+
+### 2. MSW 끄기
+
+`NEXT_PUBLIC_API_MOCKING`을 `disabled`로 바꾸면, 브라우저에서 MSW가 실행되지 않고 요청이 `NEXT_PUBLIC_API_URL`로 바로 날아갑니다.
+코드 수정? **0줄**입니다. 😎
+
 궁금한 점이 있다면 언제든 물어봐주세요! 행복한 개발 되세요! 🍀

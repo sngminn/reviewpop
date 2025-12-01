@@ -12,6 +12,8 @@ export const campaignHandlers = [
     const page = Number(url.searchParams.get('page') || '1');
     const size = Number(url.searchParams.get('size') || '10');
 
+    console.log('MSW Campaign Request:', { category, status, location, page, size });
+
     let filteredCampaigns = [...INITIAL_CAMPAIGNS];
 
     if (category) {
@@ -34,13 +36,16 @@ export const campaignHandlers = [
     const content = filteredCampaigns.slice(start, end);
 
     return HttpResponse.json({
-      content,
-      meta: {
-        page,
-        size,
-        totalCount,
-        totalPages,
-        hasNextPage: page < totalPages,
+      success: true,
+      data: {
+        content,
+        meta: {
+          page,
+          size,
+          totalCount,
+          totalPages,
+          hasNextPage: page < totalPages,
+        },
       },
     });
   }),
@@ -51,9 +56,12 @@ export const campaignHandlers = [
     const campaign = INITIAL_CAMPAIGNS.find((c) => c.id === id);
 
     if (campaign) {
-      return HttpResponse.json(campaign);
+      return HttpResponse.json({
+        success: true,
+        data: campaign,
+      });
     }
 
-    return new HttpResponse(null, { status: 404 });
+    return HttpResponse.json({ success: false, error: 'Campaign not found' }, { status: 404 });
   }),
 ];

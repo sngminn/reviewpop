@@ -6,7 +6,7 @@ import type { IMyCampaignsResponse } from '../api/mockMyCampaign.types';
  * 체험 신청 목록을 가져오는 React Query 훅
  * @param userId - 조회할 사용자 ID (기본값: 'kakao-1002')
  */
-export function useMyCampaigns(userId: string = 'kakao-1002') {
+export function useMyCampaigns(userId: string = 'user_me_12345') {
   return useQuery({
     queryKey: ['my-applications', userId],
     queryFn: async (): Promise<Application[]> => {

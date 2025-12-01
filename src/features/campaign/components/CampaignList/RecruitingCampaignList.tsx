@@ -1,34 +1,59 @@
-import { useMemo } from 'react';
+import { useEffect, useRef } from 'react';
 
-import { diff, now } from '@shared/lib/date';
-
+import { EmptyState } from '@shared/components';
 import { RecruitingCard } from '../CampaignCard/RecruitingCard';
-
-import type { CampaignListProps } from './types';
+import { InfiniteCampaignListProps } from './types';
 
 import styles from './style.module.scss';
 
-export function RecruitingCampaignList({ filteredCampaigns }: Omit<CampaignListProps, 'status'>) {
-  const thisTime = now();
+export function RecruitingCampaignList({
+  data,
+  isLoading,
+  error,
+  fetchNextPage,
+  hasNextPage,
+  isFetchingNextPage,
+}: InfiniteCampaignListProps) {
+  const observerRef = useRef<HTMLDivElement>(null);
 
-  const sortedCampaigns = useMemo(() => {
-    return filteredCampaigns
-      .filter((campaign) => {
-        return campaign.schedule.application.end > thisTime.toISOString();
-      })
-      .sort(
-        (a, b) =>
-          diff(a.schedule.application.end, b.schedule.application.end) ||
-          a.currentRecruitment - b.currentRecruitment ||
-          b.maxRecruitment - a.maxRecruitment,
-      );
-  }, [filteredCampaigns, thisTime]);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage();
+        }
+      },
+      { threshold: 1.0 },
+    );
+
+    if (observerRef.current) observer.observe(observerRef.current);
+
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  const campaigns = data?.pages.flatMap((page) => page.content) || [];
+
+  if (isLoading) {
+    return <div>로딩 중...</div>;
+  }
+
+  if (error) {
+    console.error('RecruitingCampaignList Error:', error);
+    return <div>에러가 발생했습니다.</div>;
+  }
+
+  if (campaigns.length === 0) {
+    return <EmptyState variant="no-opened" />;
+  }
 
   return (
-    <div className={styles.CampaignList} role="feed" aria-label="진행 중인 체험 목록">
-      {sortedCampaigns.map((campaign) => (
+    <div className={styles.CampaignList} role="feed" aria-label="모집 중인 체험 목록">
+      {campaigns.map((campaign) => (
         <RecruitingCard key={campaign.id} campaign={campaign} />
       ))}
+      {/* 무한 스크롤 감지용 요소 */}
+      <div ref={observerRef} style={{ height: '20px', background: 'transparent' }} />
+      {isFetchingNextPage && <div>추가 로딩 중...</div>}
     </div>
   );
 }
