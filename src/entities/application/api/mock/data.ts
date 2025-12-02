@@ -1,22 +1,25 @@
-import {
-  Application,
-  APPLICATION_STATUSES,
-  ReviewStatus,
-  REVIEW_STATUSES,
-} from '../../types/application.types';
+import { Application, APPLICATION_STATUSES, ReviewStatus } from '../../types/application.types';
 import { INITIAL_USERS } from '@entities/user/api/mock/data';
 import { INITIAL_CAMPAIGNS } from '@entities/campaign/api/mock/data';
 import { generateId, getRandomDate, getRandomElement, getRandomInt } from '@/mocks/utils/random';
 import { CampaignDetail } from '@entities/campaign/types/campaign.types';
 
+const REVIEW_STATUSES: ReviewStatus[] = [
+  'visited',
+  'notReviewed',
+  'reviewPending',
+  'requiredForEditing',
+  'reviewed',
+];
+
 const createRandomApplication = (userId: string, campaign: CampaignDetail): Application => {
   // Readonly 배열을 Mutable로 취급하기 위해 전개 연산자 사용하거나 getRandomElement가 readonly 받아야 함.
   // getRandomElement는 제네릭이라 readonly 배열도 받을 수 있음.
   const status = getRandomElement([...APPLICATION_STATUSES]);
-  let reviewStatus: ReviewStatus = 'before';
+  let reviewStatus: ReviewStatus | undefined = undefined;
 
   if (status === 'reviewed' || status === 'completed') {
-    reviewStatus = getRandomElement([...REVIEW_STATUSES]);
+    reviewStatus = getRandomElement(REVIEW_STATUSES);
   }
 
   // 캠페인 모집 기간 내에 지원

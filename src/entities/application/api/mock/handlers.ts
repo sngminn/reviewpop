@@ -50,7 +50,7 @@ export const applicationHandlers = [
       blogAddress: body.blogAddress,
       phoneNumber: body.phoneNumber,
       status: 'pending',
-      reviewStatus: 'before',
+      reviewStatus: undefined,
       isReservated: false,
       createdAt: new Date().toISOString(),
     };
