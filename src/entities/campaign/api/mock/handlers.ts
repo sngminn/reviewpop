@@ -33,7 +33,21 @@ export const campaignHandlers = [
     const totalPages = Math.ceil(totalCount / size);
     const start = (page - 1) * size;
     const end = start + size;
-    const content = filteredCampaigns.slice(start, end);
+    const content = filteredCampaigns.slice(start, end).map((campaign) => {
+      // 목록 조회 시에는 상세 정보 제외 (Lightweight)
+
+      const {
+        estimatedValue,
+        keywords,
+        visitReservation,
+        reviewMission,
+        reviewMissionNotice,
+        requirements,
+        precautions,
+        ...summary
+      } = campaign;
+      return summary;
+    });
 
     return HttpResponse.json({
       success: true,

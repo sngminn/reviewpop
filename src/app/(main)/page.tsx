@@ -1,9 +1,10 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { Loader } from '@mantine/core';
 
-import { EmptyState } from '@shared/components';
 import { ErrorBoundary } from '@shared/components/ErrorBoundary';
+import { useInfiniteCampaigns, useCampaigns } from '@entities/campaign/hooks/useCampaigns';
 import { CampaignTab } from '@features/campaign/components/CampaignTab';
 import {
   BeforeRecruitingCampaignList,
@@ -11,14 +12,9 @@ import {
   CompletedCampaignList,
 } from '@features/campaign';
 
-import {
-  filterCampaignsByStatus,
-  useInfiniteCampaigns,
-} from '@entities/campaign/hooks/useCampaigns';
 import { CampaignTabKey } from '@entities/campaign/types/campaign.types';
 
 import styles from './page.module.scss';
-import { Loader } from '@mantine/core';
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<CampaignTabKey>('recruiting');
@@ -28,8 +24,8 @@ export default function Home() {
   const completedRef = useRef<HTMLDivElement>(null);
   const SCROLL_ANIMATION_DURATION = 500;
 
-  const recruitingQuery = useInfiniteCampaigns({ size: 10, status: 'recruiting' });
-  const beforeRecruitingQuery = useInfiniteCampaigns({ size: 10, status: 'beforeRecruiting' });
+  const recruitingQuery = useCampaigns({ status: 'recruiting' });
+  const beforeRecruitingQuery = useCampaigns({ status: 'beforeRecruiting' });
   const completedQuery = useInfiniteCampaigns({ size: 10, status: 'completed' });
 
   const handleScroll = (status: CampaignTabKey) => {
@@ -38,12 +34,14 @@ export default function Home() {
     setTimeout(() => {
       isScrolling.current = false;
     }, SCROLL_ANIMATION_DURATION);
-    if (status === 'recruiting')
-      recruitingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (status === 'beforeRecruiting')
-      beforeRecruitingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (status === 'completed')
-      completedRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    if (status === 'recruiting' && recruitingRef.current) {
+      recruitingRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (status === 'beforeRecruiting' && beforeRecruitingRef.current) {
+      beforeRecruitingRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (status === 'completed' && completedRef.current) {
+      completedRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   useEffect(() => {
@@ -75,14 +73,14 @@ export default function Home() {
     };
   }, []);
 
-  const hasRecruiting = (recruitingQuery.data?.pages[0]?.content.length ?? 0) > 0;
-  const hasBeforeRecruiting = (beforeRecruitingQuery.data?.pages[0]?.content.length ?? 0) > 0;
+  const hasRecruiting = (recruitingQuery.data?.length ?? 0) > 0;
+  const hasBeforeRecruiting = (beforeRecruitingQuery.data?.length ?? 0) > 0;
   const hasCompleted = (completedQuery.data?.pages[0]?.content.length ?? 0) > 0;
 
   return (
     <main className={styles.HomeContainer}>
       <ErrorBoundary>
-        <Suspense fallback={<div>로딩 중...</div>}>
+        <Suspense fallback={<Loader />}>
           <CampaignTab
             selectedTab={activeTab}
             onTabClick={handleScroll}
@@ -99,14 +97,7 @@ export default function Home() {
               className={styles.ScrollSection}
               data-observer-id="recruiting"
             >
-              <RecruitingCampaignList
-                data={recruitingQuery.data}
-                isLoading={recruitingQuery.isLoading}
-                error={recruitingQuery.error}
-                fetchNextPage={recruitingQuery.fetchNextPage}
-                hasNextPage={recruitingQuery.hasNextPage}
-                isFetchingNextPage={recruitingQuery.isFetchingNextPage}
-              />
+              <RecruitingCampaignList data={recruitingQuery.data} />
             </section>
 
             <div
@@ -115,13 +106,7 @@ export default function Home() {
               className={styles.ScrollSection}
               data-observer-id="beforeRecruiting"
             >
-              <BeforeRecruitingCampaignList
-                data={beforeRecruitingQuery.data}
-                isLoading={beforeRecruitingQuery.isLoading}
-                fetchNextPage={beforeRecruitingQuery.fetchNextPage}
-                hasNextPage={beforeRecruitingQuery.hasNextPage}
-                isFetchingNextPage={beforeRecruitingQuery.isFetchingNextPage}
-              />
+              <BeforeRecruitingCampaignList data={beforeRecruitingQuery.data} />
             </div>
 
             <section

@@ -1,6 +1,5 @@
 import { useMemo, useEffect, useRef } from 'react';
 
-import { EmptyState } from '@shared/components';
 import { diff } from '@shared/lib/date';
 import { CompletedCard } from '../CampaignCard/CompletedCard';
 import { InfiniteCampaignListProps } from './types';

@@ -148,28 +148,45 @@ sequenceDiagram
 
 우리는 `React Query`를 사용하여 데이터를 가져와요. 미리 만들어둔 Hook을 사용하면 아주 편해요!
 
-### 데이터 조회 (Query)
+### 📋 사용 가능한 Hooks 목록
+
+| 도메인           | Hook 이름               | 설명                           | 파라미터                             | 반환값                                   |
+| :--------------- | :---------------------- | :----------------------------- | :----------------------------------- | :--------------------------------------- |
+| **Campaign**     | `useCampaigns`          | 캠페인 목록 조회 (단일 페이지) | `params?: { page, size, status... }` | `Campaign[]`                             |
+|                  | `useInfiniteCampaigns`  | 캠페인 목록 무한 스크롤 조회   | `params?: { size, status... }`       | `InfiniteData<PageResponse<Campaign>>`   |
+|                  | `useCampaignDetails`    | 캠페인 상세 정보 조회          | `id: string`                         | `CampaignDetail`                         |
+| **User**         | `useUserInfo`           | 내 정보 조회                   | -                                    | `User`                                   |
+| **History**      | `useMyCampaigns`        | 내 지원 내역 목록 조회         | `userId?: string`                    | `Application[]`                          |
+| **Application**  | `useApplicationDetails` | 특정 캠페인 지원 내역 조회     | `campaignId: string`                 | `Application`                            |
+| **Notification** | `useNotifications`      | 알림 목록 조회                 | -                                    | `{ newNotifications, oldNotifications }` |
+
+### 사용 예시 1: 무한 스크롤 (Infinite Query)
 
 ```tsx
-import { useCampaigns } from '@entities/campaign/hooks/useCampaigns';
+import { useInfiniteCampaigns } from '@entities/campaign/hooks/useCampaigns';
 
 function CampaignList() {
-  // 훅만 부르면 끝! 로딩, 에러 처리도 다 들어있어요.
-  const { data, isLoading } = useCampaigns({ page: 0, size: 10 });
-
-  if (isLoading) return <div>로딩 중...</div>;
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteCampaigns({
+    size: 10,
+    status: 'recruiting',
+  });
 
   return (
-    <ul>
-      {data?.content.map((campaign) => (
-        <li key={campaign.id}>{campaign.title}</li>
-      ))}
-    </ul>
+    <div>
+      {data?.pages.map((page) =>
+        page.content.map((campaign) => <CampaignCard key={campaign.id} campaign={campaign} />),
+      )}
+      {hasNextPage && (
+        <button onClick={() => fetchNextPage()}>
+          {isFetchingNextPage ? '로딩 중...' : '더 보기'}
+        </button>
+      )}
+    </div>
   );
 }
 ```
 
-### 데이터 수정 (Mutation)
+### 사용 예시 2: 데이터 수정 (Mutation)
 
 ```tsx
 import { useReserve } from '@entities/reservation/hooks/useReserve';

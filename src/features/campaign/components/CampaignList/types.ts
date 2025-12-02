@@ -10,3 +10,7 @@ export interface InfiniteCampaignListProps {
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
 }
+
+export interface CampaignListProps {
+  data: Campaign[] | undefined;
+}

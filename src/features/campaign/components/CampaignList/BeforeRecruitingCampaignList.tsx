@@ -1,41 +1,11 @@
-import { useEffect, useRef } from 'react';
-
-import { EmptyState } from '@shared/components';
 import { diff } from '@shared/lib/date';
 import { BeforeRecruitingCard } from '../CampaignCard/BeforeRecruitingCard';
-import { InfiniteCampaignListProps } from './types';
+import { CampaignListProps } from './types';
 
 import styles from './style.module.scss';
 
-export function BeforeRecruitingCampaignList({
-  data,
-  isLoading,
-  fetchNextPage,
-  hasNextPage,
-  isFetchingNextPage,
-}: Omit<InfiniteCampaignListProps, 'error'>) {
-  const observerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
-          fetchNextPage();
-        }
-      },
-      { threshold: 1.0 },
-    );
-
-    if (observerRef.current) observer.observe(observerRef.current);
-
-    return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
-
-  const campaigns = data?.pages.flatMap((page) => page.content) || [];
-
-  if (isLoading) {
-    return <div>로딩 중...</div>;
-  }
+export function BeforeRecruitingCampaignList({ data }: CampaignListProps) {
+  const campaigns = data || [];
 
   if (campaigns.length === 0) {
     return null;
@@ -48,8 +18,6 @@ export function BeforeRecruitingCampaignList({
         .map((campaign) => (
           <BeforeRecruitingCard key={campaign.id} campaign={campaign} />
         ))}
-      <div ref={observerRef} style={{ height: '20px', background: 'transparent' }} />
-      {isFetchingNextPage && <div>추가 로딩 중...</div>}
     </div>
   );
 }
