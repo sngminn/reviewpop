@@ -1,6 +1,5 @@
 import { CampaignDetail, CAMPAIGN_CATEGORIES, CAMPAIGN_STATUSES } from '../../types/campaign.types';
 import {
-  generateId,
   getRandomBoolean,
   getRandomElement,
   getRandomElements,
@@ -81,9 +80,9 @@ const createRandomCampaign = (index: number): CampaignDetail => {
   const annEnd = new Date(annStart); // 발표는 당일 마감 혹은 하루
 
   return {
-    id: `campaign_${generateId()}`,
+    id: `campaign_${index}`,
     title: `${location.sido} ${location.sigungu} 방문 체험단 모집 ${index + 1}`,
-    brand: `브랜드_${generateId()}`,
+    brand: `브랜드_${index}`,
     thumbnail: `/images/temp/CampaignCardImg-0${getRandomInt(1, 3)}.jpg`,
     detailImages: Array(6 + Math.floor(Math.random() * 10))
       .fill('')

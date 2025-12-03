@@ -1,6 +1,6 @@
 import { BlogReview } from '../../types/review.types';
 import { INITIAL_CAMPAIGNS } from '@entities/campaign/api/mock/data';
-import { generateId, getRandomDate, getRandomElement, getRandomImage } from '@/mocks/utils/random';
+import { getRandomDate, getRandomElement, getRandomImage } from '@/mocks/utils/random';
 
 const REVIEW_TITLES = [
   '[솔직후기] 강남역 데이트 코스로 완벽했던 그 토성, 재방문 의사 200%!',
@@ -24,8 +24,11 @@ const REVIEW_ARTICLES = [
   '서비스가 정말 인상 깊었던 곳입니다. 바쁜 와중에도 미소를 잃지 않고 응대해주시는 모습에 감동받았어요. 🥰 음식 나오는 속도도 적당했고, 중간중간 필요한 건 없는지 체크해주시는 센스까지! 맛도 맛이지만 이런 서비스 때문에라도 다시 찾고 싶어지는 곳이에요. 기분 좋은 식사 하고 싶으신 분들은 꼭 한번 방문해보세요. 후회 안 하실 겁니다!',
 ];
 
-const createRandomBlogReview = (index: number): BlogReview => {
-  const campaign = getRandomElement(INITIAL_CAMPAIGNS);
+const createRandomBlogReview = (
+  index: number,
+  targetCampaign?: (typeof INITIAL_CAMPAIGNS)[0],
+): BlogReview => {
+  const campaign = targetCampaign || getRandomElement(INITIAL_CAMPAIGNS);
 
   // 캠페인 종료일 이후에 리뷰 작성
   const campaignEndDate = new Date(campaign.schedule.review.end);
@@ -35,16 +38,39 @@ const createRandomBlogReview = (index: number): BlogReview => {
   );
 
   return {
-    id: `review_${generateId()}`,
+    id: `review_${index}`,
     campaignId: campaign.id,
     thumbnail: getRandomImage(400, 300),
-    title: getRandomElement(REVIEW_TITLES),
+    title: getRandomElement(REVIEW_TITLES).replace('OOO', campaign.title),
     article: getRandomElement(REVIEW_ARTICLES),
     url: 'https://blog.naver.com/blogpeople/150083273446',
     date: reviewDate.split('T')[0], // YYYY-MM-DD 형식
   };
 };
 
-export const INITIAL_REVIEWS: BlogReview[] = Array.from({ length: 50 }, (_, i) =>
-  createRandomBlogReview(i),
-);
+export const INITIAL_REVIEWS: BlogReview[] = (() => {
+  const reviews: BlogReview[] = [];
+  let reviewIndex = 0;
+
+  // 1. 완료된 캠페인은 무조건 5개 이상의 리뷰 생성
+  const completedCampaigns = INITIAL_CAMPAIGNS.filter((c) => c.status === 'completed');
+
+  completedCampaigns.forEach((campaign) => {
+    // 5~8개의 랜덤한 리뷰 생성
+    const reviewCount = 5 + Math.floor(Math.random() * 4);
+    for (let i = 0; i < reviewCount; i++) {
+      reviews.push(createRandomBlogReview(reviewIndex++, campaign));
+    }
+  });
+
+  // 2. 나머지 캠페인도 랜덤하게 몇 개 생성 (선택 사항)
+  const otherCampaigns = INITIAL_CAMPAIGNS.filter((c) => c.status !== 'completed');
+  otherCampaigns.forEach((campaign) => {
+    if (Math.random() > 0.7) {
+      // 30% 확률로 리뷰 생성
+      reviews.push(createRandomBlogReview(reviewIndex++, campaign));
+    }
+  });
+
+  return reviews;
+})();

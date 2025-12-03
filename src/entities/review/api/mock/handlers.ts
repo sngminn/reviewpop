@@ -7,7 +7,7 @@ const reviews = [...INITIAL_REVIEWS];
 
 export const reviewHandlers = [
   // 리뷰 목록 조회 (Pagination)
-  http.get('api/reviews', ({ request }) => {
+  http.get('/api/reviews', ({ request }) => {
     const url = new URL(request.url);
     const page = Number(url.searchParams.get('page') || '1');
     const size = Number(url.searchParams.get('size') || '10');
