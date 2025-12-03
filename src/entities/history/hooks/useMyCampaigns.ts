@@ -10,7 +10,7 @@ export function useMyCampaigns(userId: string = 'user_me_12345') {
   return useQuery({
     queryKey: ['my-applications', userId],
     queryFn: async (): Promise<Application[]> => {
-      const response = await fetch(`/api/my-campaigns?userId=${userId}`);
+      const response = await fetch(`/my-campaigns?userId=${userId}`);
       if (!response.ok) {
         throw new Error('체험 목록을 불러오는데 실패했습니다.');
       }

@@ -4,6 +4,7 @@ import { INITIAL_CAMPAIGNS } from '@entities/campaign/api/mock/data';
 import { generateId, getRandomDate, getRandomElement, getRandomInt } from '@/mocks/utils/random';
 
 const createRandomReservation = (index: number): Reservation => {
+  // TODO: Application으로 전환
   const user = getRandomElement(INITIAL_USERS);
   const campaign = getRandomElement(INITIAL_CAMPAIGNS);
 
