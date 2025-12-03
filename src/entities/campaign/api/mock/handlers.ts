@@ -28,6 +28,33 @@ export const campaignHandlers = [
       filteredCampaigns = filteredCampaigns.filter((c) => c.location.sido === location);
     }
 
+    // Sorting Logic
+    filteredCampaigns.sort((a, b) => {
+      switch (status) {
+        case 'recruiting':
+          // 마감 임박순 (application.end 오름차순)
+          return (
+            new Date(a.schedule.application.end).getTime() -
+            new Date(b.schedule.application.end).getTime()
+          );
+        case 'beforeRecruiting':
+          // 오픈 임박순 (application.start 오름차순)
+          return (
+            new Date(a.schedule.application.start).getTime() -
+            new Date(b.schedule.application.start).getTime()
+          );
+        case 'completed':
+          // 최신 종료순 (winnerAnnouncement.end 내림차순)
+          return (
+            new Date(b.schedule.winnerAnnouncement.end).getTime() -
+            new Date(a.schedule.winnerAnnouncement.end).getTime()
+          );
+        default:
+          // 기본: 최신순 (ID 역순 - numeric sort)
+          return b.id.localeCompare(a.id, undefined, { numeric: true });
+      }
+    });
+
     // Pagination Logic
     const totalCount = filteredCampaigns.length;
     const totalPages = Math.ceil(totalCount / size);

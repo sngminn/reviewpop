@@ -24,33 +24,67 @@ const createRandomCampaign = (index: number): CampaignDetail => {
   const status = getRandomElement([...CAMPAIGN_STATUSES]);
   const location = getRandomElement(LOCATIONS);
 
-  // 기준일: 2025-12-01
-  const NOW = new Date('2025-12-01');
+  // 기준일: 현재 시간
+  const NOW = new Date();
 
-  // 모집 시작일: 현재 기준 -30일 ~ +30일 사이 랜덤
   const appStart = new Date(NOW);
-  appStart.setDate(NOW.getDate() + getRandomInt(-30, 30));
+  const appEnd = new Date(NOW);
+  let annStart = new Date(NOW);
+  let reviewStart = new Date(NOW);
+  let reviewEnd = new Date(NOW);
 
-  // 모집 기간: 7일 ~ 14일
-  const appEnd = new Date(appStart);
-  appEnd.setDate(appStart.getDate() + getRandomInt(7, 14));
+  // 상태별 날짜 로직 적용
+  switch (status) {
+    case 'beforeRecruiting':
+      // 모집 전: 시작일은 미래 (1시간 ~ 3일 뒤)
+      appStart.setTime(NOW.getTime() + getRandomInt(1, 72) * 60 * 60 * 1000);
+      appEnd.setDate(appStart.getDate() + getRandomInt(7, 14));
+      break;
 
-  // 당첨자 발표: 모집 종료 후 1일 ~ 3일 뒤
-  const annStart = new Date(appEnd);
-  annStart.setDate(appEnd.getDate() + getRandomInt(1, 3));
-  const annEnd = new Date(annStart); // 발표는 보통 당일 마감 혹은 하루
+    case 'recruiting':
+      // 모집 중: 시작일은 과거, 종료일은 미래
+      appStart.setDate(NOW.getDate() - getRandomInt(1, 7));
+      appEnd.setDate(NOW.getDate() + getRandomInt(1, 7));
+      break;
 
-  // 리뷰 기간: 발표 후 1일 ~ 3일 뒤 시작, 14일 ~ 21일간 진행
-  const reviewStart = new Date(annStart);
-  reviewStart.setDate(annStart.getDate() + getRandomInt(1, 3));
-  const reviewEnd = new Date(reviewStart);
-  reviewEnd.setDate(reviewStart.getDate() + getRandomInt(14, 21));
+    case 'completed':
+      // 완료: 리뷰 마감일이 과거
+      reviewEnd.setDate(NOW.getDate() - getRandomInt(1, 30));
+      // 역산하여 나머지 날짜 설정
+      reviewStart.setDate(reviewEnd.getDate() - getRandomInt(14, 21));
+      annStart.setDate(reviewStart.getDate() - getRandomInt(1, 3));
+      appEnd.setDate(annStart.getDate() - getRandomInt(1, 3));
+      appStart.setDate(appEnd.getDate() - getRandomInt(7, 14));
+      break;
+
+    default:
+      // 그 외 (inProgress, closed 등): 일반적인 흐름 (모집 종료 ~ 리뷰 마감 전)
+      // 모집은 끝났고(과거), 리뷰는 아직 안 끝났거나 진행 중
+      appEnd.setDate(NOW.getDate() - getRandomInt(1, 7));
+      appStart.setDate(appEnd.getDate() - getRandomInt(7, 14));
+      break;
+  }
+
+  // completed가 아닌 경우 나머지 날짜 순차 계산 (recruiting, beforeRecruiting 등)
+  if (status !== 'completed') {
+    // 모집 기간 설정됨 -> 발표일 설정
+    annStart = new Date(appEnd);
+    annStart.setDate(appEnd.getDate() + getRandomInt(1, 3));
+
+    // 리뷰 기간 설정
+    reviewStart = new Date(annStart);
+    reviewStart.setDate(annStart.getDate() + getRandomInt(1, 3));
+    reviewEnd = new Date(reviewStart);
+    reviewEnd.setDate(reviewStart.getDate() + getRandomInt(14, 21));
+  }
+
+  const annEnd = new Date(annStart); // 발표는 당일 마감 혹은 하루
 
   return {
     id: `campaign_${generateId()}`,
     title: `${location.sido} ${location.sigungu} 방문 체험단 모집 ${index + 1}`,
     brand: `브랜드_${generateId()}`,
-    thumbnail: getRandomImage(400, 300),
+    thumbnail: `/images/temp/CampaignCardImg-0${getRandomInt(1, 3)}.jpg`,
     detailImages: Array(6 + Math.floor(Math.random() * 10))
       .fill('')
       .map(() =>
