@@ -1,17 +1,34 @@
-import { apiClient } from '@/shared/api/client';
-import { ApiResponse, unwrapApiResponse } from '@/shared/api/types/common.types';
+import { apiClient } from '@shared/api/client';
+import { ApiResponse, unwrapApiResponse } from '@shared/api/types/common.types';
 import { Application } from '../types/application.types';
 
-export const getApplication = async (campaignId: string): Promise<Application | null> => {
-  const response = await apiClient.get<ApiResponse<Application[]>>('/applications', {
-    params: { campaignId },
-  });
-  const data = unwrapApiResponse(response.data);
-  // 목록 중 첫 번째 항목 반환 (캠페인 당 1개의 지원만 가능하다고 가정)
-  return data[0] || null;
-};
-
-export const getMyApplications = async (): Promise<Application[]> => {
-  const response = await apiClient.get<ApiResponse<Application[]>>('/applications');
+/**
+ * 신청 상세 조회
+ */
+export async function getApplicationById(id: string) {
+  const response = await apiClient.get<ApiResponse<Application>>(`/applications/${id}`);
   return unwrapApiResponse(response.data);
-};
+}
+
+interface ApplyCampaignPayload {
+  campaignId: string;
+  userId: string;
+  name: string;
+  phoneNumber: string;
+  blogAddress: string;
+  message?: string;
+}
+
+interface ApplyResponseData {
+  applicationId: string;
+}
+
+export async function applyCampaign(payload: ApplyCampaignPayload): Promise<ApplyResponseData> {
+  const { campaignId, ...body } = payload;
+
+  const response = await apiClient.post(`/campaigns/${campaignId}/apply`, body, {
+    withCredentials: true,
+  });
+
+  return unwrapApiResponse(response.data);
+}

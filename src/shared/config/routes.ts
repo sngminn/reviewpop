@@ -27,6 +27,9 @@ export const ROUTES = {
   /** 리뷰 작성 페이지 */
   REVIEW_CREATE: '/reviews/create',
 
+  /** 체험 상세 페이지 */
+  CAMPAIGN_DETAIL: (id: number | string) => `/campaign/${id}`,
+
   /** 제품 목록 페이지 */
   PRODUCTS: '/products',
 
@@ -48,6 +51,9 @@ export const ROUTES = {
 
   /** 회원가입 페이지 */
   SIGNUP: '/signup',
+
+  /** 개인정보 페이지 */
+  SETTING_USER: '/settings/user',
 
   /** 미선정 체험 내역 페이지 */
   MY_REJECTED: '/my/rejected',
@@ -71,5 +77,6 @@ export const ROUTES = {
       KAKAO: '/api/auth/social/kakao',
       NAVER: '/api/auth/social/naver',
     },
+    PROFILE: '/api/auth/profile',
   },
 } as const;

@@ -33,9 +33,7 @@ export function CompletedCampaignList({
   const campaigns = data?.pages.flatMap((page) => page.content) || [];
 
   const sortedCampaigns = useMemo(() => {
-    return [...campaigns].sort((a, b) =>
-      diff(b.schedule.winnerAnnouncement.end, a.schedule.winnerAnnouncement.end),
-    );
+    return [...campaigns].sort((a, b) => diff(b.schedule.review.end, a.schedule.review.end));
   }, [campaigns]);
 
   if (isLoading) {
@@ -45,7 +43,6 @@ export function CompletedCampaignList({
   if (campaigns.length === 0) {
     return null; // 데이터가 없으면 렌더링 X
   }
-
   return (
     <div className={styles.CampaignList} role="feed" aria-label="마감된 체험 목록">
       {sortedCampaigns.map((campaign) => (
