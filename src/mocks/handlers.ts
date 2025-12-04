@@ -13,7 +13,7 @@ import { applicationHandlers } from '@shared/api/mock/handlers/applications';
 // import { reservationHandlers } from '@shared/api/mock/handlers/reservations';
 import { campaignHandlers } from '@entities/campaign/api/mock/handlers';
 import { reviewHandlers } from '@entities/review/api/mock/handlers';
-import { reservationHandlers } from '@entities/reservation/api/mock/handlers';
+// import { reservationHandlers } from '@entities/reservation/api/mock/handlers';
 import { notificationHandlers } from '@entities/notification/api/mock/handlers';
 
 /**
@@ -27,7 +27,6 @@ export const handlers = [
   ...authHandlers,
   ...campaignHandlers,
   ...reviewHandlers,
-  ...reservationHandlers,
   ...applicationHandlers,
   ...notificationHandlers,
 ];

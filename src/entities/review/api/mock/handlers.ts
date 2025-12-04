@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { INITIAL_REVIEWS } from './data';
 import { BlogReviews } from '../../types/review.types';
+import { createEditRequest } from './EditData';
 
 // 메모리상에서 리뷰 데이터 관리
 const reviews = [...INITIAL_REVIEWS];
@@ -33,5 +34,10 @@ export const reviewHandlers = [
       pageSize: size,
       hasNext: page < totalPages,
     });
+  }),
+
+  // 리뷰 수정 요청
+  http.get('/api/reviews/:id/edit-request', () => {
+    return HttpResponse.json({ data: createEditRequest(), success: true });
   }),
 ];
