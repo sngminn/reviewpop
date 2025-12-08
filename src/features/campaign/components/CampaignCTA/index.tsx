@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import dayjs from 'dayjs';
 
 import { Button, Modal, toast } from '@shared/components';
 import { useUserInfo } from '@entities/user/hooks/useUserInfo';
@@ -29,6 +28,7 @@ type Cta =
   | 'ChangeReservation';
 
 export default function CampaignCTA({ campaign }: { campaign: CampaignDetail }) {
+  const router = useRouter();
   const { data: user } = useUserInfo();
   const { data: application } = useApplicationDetails(campaign.id, user?.id || '');
 
@@ -44,21 +44,16 @@ export default function CampaignCTA({ campaign }: { campaign: CampaignDetail }) 
     }
   };
 
-  const router = useRouter();
   if (!user) return null;
 
   const getCtaStatus = (): Cta => {
     if (application?.status === 'pending') return 'Cancel';
 
-    if (application?.status === 'selected') {
-      if (!application.isReservated) return 'Reserve';
-      if (application.reviewStatus) return 'Review';
-
-      // 예약 당일인지 확인
-      const isToday = dayjs(application.reservationDate).isSame(dayjs(), 'day');
-      if (isToday) return 'CancelReservation';
-
-      return 'ChangeReservation';
+    // 2. Campaign Logic (No active application)
+    if (campaign.status === 'recruiting') {
+      if (!application || ['cancelled', 'rejected'].includes(application.status)) {
+        return 'Apply';
+      }
     }
 
     if (campaign.status === 'recruiting') return 'Apply';
@@ -67,6 +62,8 @@ export default function CampaignCTA({ campaign }: { campaign: CampaignDetail }) 
   };
 
   const CTA_STATUS = getCtaStatus();
+
+  // 신청 취소 핸들러
 
   return (
     <div className={styles.CTA__Container}>
